@@ -52,10 +52,16 @@ Username:
 Password:
   description: "The password for the username above."
 Port:
-  description: "The port the RouterOS API listens on. The default is `8728`. If you use SSL, the default `api-ssl` port is `8729`."
+  description: "The port the RouterOS API listens on. The default is `8728`. For an encrypted connection, enter the configured `api-ssl` port, normally `8729`. Enabling encryption does not change this field automatically."
+Use encrypted API (api-ssl):
+  description: "Connect to the encrypted RouterOS API service (`api-ssl`) instead of the unencrypted service (`api`). Disabled by default."
 Verify SSL certificate:
-  description: "When enabled, the SSL certificate presented by the router is verified. Disable this if you use a self-signed certificate."
+  description: "Verify the router's certificate and check that it matches the configured host. This option is available only when encryption is enabled and is enabled by default for new encrypted connections. The certificate must be issued by a certificate authority trusted by Home Assistant."
 {% endconfiguration_basic %}
+
+When you upgrade, existing connections keep their encryption setting and port.
+Certificate verification remains disabled for existing encrypted connections, matching their previous behavior.
+To enable verification, reconfigure the integration and select **Verify SSL certificate**.
 
 ## Configuration options
 
@@ -72,7 +78,10 @@ Consider home interval:
 
 ## Use a certificate
 
-To use SSL to connect to the API (via `api-ssl` instead of `api` service) further configuration is required at RouterOS side. You have to upload or generate a certificate and configure `api-ssl` service to use it. Here is an example of a self-signed certificate:
+To use an encrypted connection, enable **Use encrypted API (api-ssl)** and enter the configured **Port**, normally `8729`.
+Upload or generate a certificate on your router and configure the RouterOS `api-ssl` service to use it.
+For certificate verification, the certificate must be trusted by Home Assistant and valid for the hostname or IP address you enter under **Host**.
+Here is an example of a self-signed certificate:
 
 ```bash
 /certificate add common-name="Self signed demo certificate for API" days-valid=3650 name="Self signed demo certificate for API" key-usage=digital-signature,key-encipherment,tls-server,key-cert-sign,crl-sign
@@ -80,6 +89,9 @@ To use SSL to connect to the API (via `api-ssl` instead of `api` service) furthe
 /ip service set api-ssl certificate="Self signed demo certificate for API"
 /ip service enable api-ssl
 ```
+
+For a self-signed certificate that Home Assistant does not trust, disable **Verify SSL certificate**.
+The connection remains encrypted, but Home Assistant does not verify the router's identity.
 
 If everything is working fine you can disable the pure `api` service in RouterOS:
 
